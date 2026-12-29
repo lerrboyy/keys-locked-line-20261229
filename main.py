@@ -28,6 +28,14 @@ def validate(text: str) -> None:
         raise ValueError("sentence must not have surrounding whitespace")
     if any(ch in text for ch in "\r\n\t"):
         raise ValueError("sentence must be a single line")
+    # Spacing discipline: words are separated by exactly one plain ASCII
+    # space. A double space, or a look-alike such as a non-breaking space,
+    # would waste characters and could render oddly for the scorer, so
+    # reject both rather than silently shipping a sloppy line.
+    if "  " in text:
+        raise ValueError("sentence must not contain double spaces")
+    if any(ch.isspace() and ch != " " for ch in text):
+        raise ValueError("sentence must use plain ASCII spaces only")
     # Single-sentence discipline: exactly one terminal punctuation mark,
     # at the very end, and no other sentence terminators inside.
     if text[-1] not in ".!?":
